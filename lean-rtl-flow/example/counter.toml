@@ -1,0 +1,12 @@
+top = "counter"
+clock = "clk"
+reset = "rst=1"
+
+[state]
+value = 2
+
+[next]
+value = "rst ? 0 : (!en || value == 3 ? value : value + 1)"
+
+[outputs]
+count = "value"

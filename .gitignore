@@ -35,3 +35,7 @@ vitis*.log
 /archive/
 /tmp/
 /.dse/
+
+# Local Lean RTL tools and run evidence
+/lean-rtl-flow/tools.local.json
+/lean-rtl-flow/runs/

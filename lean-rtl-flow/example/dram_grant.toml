@@ -1,0 +1,13 @@
+top = "dram_burst_grant"
+clock = "clk"
+reset = "rst_n=0"
+
+[state]
+credit = 4
+
+[next]
+credit = "!rst_n ? 0 : controller_ready && shared_pending && normal_pending ? credit + shared_per_sixteen : credit"
+
+[outputs]
+pop_shared = "rst_n && controller_ready && shared_pending && (!normal_pending || credit >= (5'd16 - shared_per_sixteen))"
+pop_normal = "rst_n && controller_ready && normal_pending && (!shared_pending || credit < (5'd16 - shared_per_sixteen))"

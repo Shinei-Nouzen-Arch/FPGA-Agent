@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lean RTL Verification"
+  short_description: "Check RTL against a spec and replay counterexamples"
+  default_prompt: "Use $lean-rtl-flow to verify my RTL against its specification and show the proof or the first failing trace."

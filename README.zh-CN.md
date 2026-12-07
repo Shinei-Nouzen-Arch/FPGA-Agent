@@ -11,10 +11,10 @@
 <h1>FPGA-Agent</h1>
 
 <p><strong>从 HLS、RTL 到时序收敛，让智能体参与 FPGA 开发全流程。</strong></p>
-<p>AMD Vivado / Vitis 工程技能 &nbsp;·&nbsp; 多智能体设计空间探索</p>
+<p>AMD Vivado / Vitis 工程技能 &nbsp;·&nbsp; Lean RTL 形式验证 &nbsp;·&nbsp; 多智能体设计空间探索</p>
 
 <p>
-  <a href="#skills"><img src="https://img.shields.io/badge/FPGA_skills-9-0F766E?style=flat-square" alt="9 个 FPGA 技能"></a>
+  <a href="#skills"><img src="https://img.shields.io/badge/FPGA_skills-10-0F766E?style=flat-square" alt="10 个 FPGA 技能"></a>
   <a href="#dse"><img src="https://img.shields.io/badge/Agentic--DSE-3_worker_roles-4F46E5?style=flat-square" alt="Agentic-DSE：3 类 Worker 角色"></a>
   <a href="#workflow"><img src="https://img.shields.io/badge/AMD-Vivado_%2F_Vitis-334155?style=flat-square" alt="AMD Vivado 和 Vitis"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--2.0-A16207?style=flat-square" alt="GPL-2.0 许可证"></a>
@@ -38,7 +38,7 @@
 
 | 专项 FPGA 工程任务 | 多智能体设计空间探索 |
 | --- | --- |
-| 九个可复用技能，覆盖 HLS、综合、约束、实现、分析、时序收敛、仿真、TCL 和硬件调试。 | 由 Main Agent 协调 Explorer、Exploiter、Innovator，探索架构、pragma、参数和时钟选择。 |
+| 十个可复用技能，覆盖 HLS、RTL 形式验证、综合、约束、实现、分析、时序收敛、仿真、TCL 和硬件调试。 | 由 Main Agent 协调 Explorer、Exploiter、Innovator，探索架构、pragma、参数和时钟选择。 |
 | **从这里开始：** 一个设计、报告、脚本或工程问题。 | **从这里开始：** 一个 benchmark、数值契约、优化目标和有明确上限的搜索预算。 |
 | [查看技能库 →](#skills) | [了解 Agentic-DSE →](#dse) |
 
@@ -57,13 +57,13 @@
 | 执行实现流程 | “运行现有实现流程并检查所需输出，保留约束，不要烧录硬件。” |
 | 改善时序 | “在当前 RTL 和时钟目标范围内改善时序，保留最佳候选，并说明尚未满足的验收条件。” |
 
-技能以 AMD Vivado/Vitis **2025.2 文档**为主要参考基线。实际使用以已安装工具链支持的命令和器件为准。
+Vivado 和 Vitis 相关技能以 AMD Vivado/Vitis **2025.2 文档**为主要参考基线。实际使用以已安装工具链支持的命令和器件为准。
 
 <a name="skills"></a>
 
 ## 技能库
 
-| 技能 | 覆盖内容 | AMD 文档 |
+| 技能 | 覆盖内容 | 文档与下载 |
 | --- | --- | --- |
 | [vitis-hls-synthesis](vitis-hls-synthesis/SKILL.md) | C/C++ 转 RTL、pragma、接口、DATAFLOW、流水线、突发传输优化及分阶段检查 | UG1399 |
 | [vivado-synth](vivado-synth/SKILL.md) | 综合策略、资源推断、属性、FSM 编码、层次结构及 OOC／增量综合 | UG901 |
@@ -72,6 +72,7 @@
 | [vivado-analysis](vivado-analysis/SKILL.md) | 时序路径、QoR、方法学、资源利用率、问题诊断及验收证据 | UG906 |
 | [vivado-timing-closure](vivado-timing-closure/SKILL.md) | 约束基线、迭代优化、最佳候选保留及最终时序验收 | UG949 · UG1292 · XTP301 |
 | [vivado-sim](vivado-sim/SKILL.md) | 行为级／网表级／时序仿真、xsim、第三方仿真器及 SAIF/VCD | UG900 |
+| [lean-rtl-flow](lean-rtl-flow/SKILL.md) | 用 Lean 4 验证 RTL 是否符合独立规格，并在源 RTL 上重放反例 | [英文指南](lean-rtl-flow/README.md) · [下载 ZIP](https://raw.githubusercontent.com/Shinei-Nouzen-Arch/FPGA-Agent/main/assets/lean-rtl-flow.zip) |
 | [vivado-tcl](vivado-tcl/SKILL.md) | 脚本生成与审阅、已授权的批量执行、结果检查及所需输出生成 | UG835 · UG892 |
 | [vivado-debug](vivado-debug/SKILL.md) | ILA、VIO、JTAG-to-AXI、调试核插入、时钟要求及硬件故障排查 | UG908 |
 
@@ -88,6 +89,7 @@ HLS C/C++  →  RTL  →  综合  →  实现  →  时序检查
 | 约束与报告分析 | `vivado-constraints` + `vivado-analysis` |
 | 迭代改善时序 | `vivado-timing-closure` + `vivado-impl` |
 | 开发过程中的仿真 | `vivado-sim` |
+| 证明 RTL 逐拍行为或重放反例 | `lean-rtl-flow` |
 | 跨阶段 TCL 自动化 | `vivado-tcl` |
 | 用户请求且已授权的硬件调试 | `vivado-debug` |
 

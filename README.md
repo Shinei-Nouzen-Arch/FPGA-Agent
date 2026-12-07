@@ -11,10 +11,10 @@
 <h1>FPGA-Agent</h1>
 
 <p><strong>From HLS and RTL to timing closure — with skills built for agent-driven FPGA work.</strong></p>
-<p>AMD Vivado / Vitis engineering skills &nbsp;·&nbsp; Multi-agent design-space exploration</p>
+<p>AMD Vivado / Vitis engineering skills &nbsp;·&nbsp; Lean RTL verification &nbsp;·&nbsp; Multi-agent design-space exploration</p>
 
 <p>
-  <a href="#skills"><img src="https://img.shields.io/badge/FPGA_skills-9-0F766E?style=flat-square" alt="9 FPGA skills"></a>
+  <a href="#skills"><img src="https://img.shields.io/badge/FPGA_skills-10-0F766E?style=flat-square" alt="10 FPGA skills"></a>
   <a href="#dse"><img src="https://img.shields.io/badge/Agentic--DSE-3_worker_roles-4F46E5?style=flat-square" alt="Agentic-DSE: 3 worker roles"></a>
   <a href="#workflow"><img src="https://img.shields.io/badge/AMD-Vivado_%2F_Vitis-334155?style=flat-square" alt="AMD Vivado and Vitis"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--2.0-A16207?style=flat-square" alt="GPL-2.0 license"></a>
@@ -38,7 +38,7 @@
 
 | Focused FPGA engineering | Multi-agent exploration |
 | --- | --- |
-| Nine reusable skills covering HLS, synthesis, constraints, implementation, analysis, timing closure, simulation, TCL, and hardware debug. | A Main Agent coordinates Explorer, Exploiter, and Innovator workers to search architecture, pragma, parameter, and clock choices. |
+| Ten reusable skills cover HLS, RTL formal verification, synthesis, constraints, implementation, analysis, timing closure, simulation, TCL, and hardware debug. | A Main Agent coordinates Explorer, Exploiter, and Innovator workers to search architecture, pragma, parameter, and clock choices. |
 | **Start with:** a design, report, script, or engineering question. | **Start with:** a benchmark, numerical contract, objectives, and a bounded search budget. |
 | [Browse the skills →](#skills) | [Explore Agentic-DSE →](#dse) |
 
@@ -57,13 +57,13 @@
 | Run implementation | "Run the existing implementation flow and verify the requested outputs. Preserve the constraints and do not program hardware." |
 | Improve timing | "Improve timing within the current RTL and clock target, keep the best candidate, and report any remaining acceptance failures." |
 
-The skills use AMD Vivado/Vitis **2025.2 documentation** as their primary baseline. Use the commands and device support available in your installed toolchain.
+The Vivado and Vitis skills use AMD Vivado/Vitis **2025.2 documentation** as their primary baseline. Use the commands and device support available in your installed toolchain.
 
 <a name="skills"></a>
 
 ## Skill library
 
-| Skill | What it covers | AMD guides |
+| Skill | What it covers | Guides and downloads |
 | --- | --- | --- |
 | [vitis-hls-synthesis](vitis-hls-synthesis/SKILL.md) | C/C++ to RTL, pragmas, interfaces, dataflow, pipelining, burst optimization, and stage-specific checks | UG1399 |
 | [vivado-synth](vivado-synth/SKILL.md) | Synthesis strategies, resource inference, attributes, FSM encoding, hierarchy, and OOC/incremental synthesis | UG901 |
@@ -72,6 +72,7 @@ The skills use AMD Vivado/Vitis **2025.2 documentation** as their primary baseli
 | [vivado-analysis](vivado-analysis/SKILL.md) | Timing paths, QoR, methodology, utilization, diagnosis, and acceptance evidence | UG906 |
 | [vivado-timing-closure](vivado-timing-closure/SKILL.md) | Constraint baselines, iterative optimization, best-candidate preservation, and final timing acceptance | UG949 · UG1292 · XTP301 |
 | [vivado-sim](vivado-sim/SKILL.md) | Behavioral/netlist/timing simulation, xsim, third-party simulators, and SAIF/VCD | UG900 |
+| [lean-rtl-flow](lean-rtl-flow/SKILL.md) | Check RTL against an independent specification with Lean 4 and replay counterexamples on the source RTL | [Guide](lean-rtl-flow/README.md) · [Download ZIP](https://raw.githubusercontent.com/Shinei-Nouzen-Arch/FPGA-Agent/main/assets/lean-rtl-flow.zip) |
 | [vivado-tcl](vivado-tcl/SKILL.md) | Script generation and review, authorized batch execution, result verification, and requested outputs | UG835 · UG892 |
 | [vivado-debug](vivado-debug/SKILL.md) | ILA, VIO, JTAG-to-AXI, debug insertion, clock requirements, and hardware troubleshooting | UG908 |
 
@@ -88,6 +89,7 @@ HLS C/C++  →  RTL  →  Synthesis  →  Implementation  →  Timing verificati
 | Constraints and report analysis | `vivado-constraints` + `vivado-analysis` |
 | Iterative timing improvement | `vivado-timing-closure` + `vivado-impl` |
 | Simulation throughout development | `vivado-sim` |
+| Prove cycle-by-cycle RTL behavior or replay a failing trace | `lean-rtl-flow` |
 | TCL automation across stages | `vivado-tcl` |
 | Hardware debug, when requested and authorized | `vivado-debug` |
 

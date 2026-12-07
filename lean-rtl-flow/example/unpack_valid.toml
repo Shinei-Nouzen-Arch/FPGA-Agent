@@ -1,0 +1,12 @@
+top = "bf16_unpack32"
+clock = "clk"
+reset = "rst_n=0"
+
+[state]
+issues = 4
+
+[next]
+issues = "rst_n ? {issues[2:0], issue} : 4'b0"
+
+[outputs]
+wr_valid = "issues[3]"
