@@ -139,13 +139,13 @@ outputs={y="q"}
         uninit = self.file("uninit.sv", "module u(input clk,d, output reg y); always @(posedge clk) y<=d; endmodule")
         self.assertIn("not confirmed", self.check("OPEN", uninit, uninit, "--reset", "none")["reason"])
 
-    @unittest.skipUnless(PROJECT_RTL.parent.is_dir(), "requires the Fusion Core checkout")
+    @unittest.skipUnless(PROJECT_RTL.parent.is_dir(), "requires the external RTL fixtures in edge/rtl")
     def test_existing_project_modules(self):
         for name, spec in [("dram_burst_grant", "dram_grant"), ("bf16_unpack32", "unpack_valid")]:
             with self.subTest(module=name):
                 self.check("PROVED", PROJECT_RTL / f"{name}.sv", ROOT / f"example/{spec}.toml")
 
-    @unittest.skipUnless(PROJECT_RTL.parent.is_dir(), "requires the Fusion Core checkout")
+    @unittest.skipUnless(PROJECT_RTL.parent.is_dir(), "requires the external RTL fixtures in edge/rtl")
     def test_arbiter_boundary_mutation(self):
         source = (PROJECT_RTL / "dram_burst_grant.sv").read_text()
         self.assertEqual(source.count("|| next_phase[4]"), 1)

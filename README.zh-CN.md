@@ -52,7 +52,7 @@
 
 | 你的目标 | 示例请求 |
 | --- | --- |
-| 验证 RTL 是否符合规格 | “用 `$lean-rtl-flow` 检查 `rtl/counter.sv` 是否符合 `spec/counter.toml`。列出检查了哪些输出，如果不一致，指出最早出错的帧。” |
+| 验证 RTL 是否符合规格 | “用 `$lean-rtl-flow` 检查 `rtl/counter.sv` 是否符合 `spec/counter.toml`。列出检查了哪些输出，如果两者不一致，指出最早出错的帧。” |
 | 理解报告 | “审阅这份时序报告，解释可能的瓶颈，不要修改设计。” |
 | 准备自动化 | “为当前项目生成批处理 TCL 脚本，但不要执行。” |
 | 执行实现流程 | “运行现有实现流程并检查所需输出，保留约束，不要烧录硬件。” |
@@ -62,7 +62,7 @@ Vivado 和 Vitis 相关技能以 AMD Vivado/Vitis **2025.2 文档**为主要参�
 
 ### 从命令行试跑 RTL 验证
 
-示例是一个两位计数器。规格要求计数达到 3 后，即使继续使能，也要保持在 3。将验证工具加入 `PATH` 后，从仓库根目录运行以下命令。[工具要求](#resources)
+配套示例是一个两位计数器，规格要求计数达到 3 后，即使继续使能也要保持为 3。将所需的 Lean RTL 验证工具加入 `PATH` 后，从仓库根目录运行以下命令。[工具要求](#resources)
 
 ```sh
 cd lean-rtl-flow
@@ -70,9 +70,9 @@ python3 verify.py example/counter.sv example/counter.toml
 python3 verify.py example/counter.sv example/counter.toml --param WRAP=1
 ```
 
-默认配置返回 `PROVED`（退出码 0）。打开 `WRAP` 后返回 `BUG`（退出码 1）。第 5 帧的 RTL 输出为 `00`，规格要求 `11`。终端会打印本次运行的证据目录，可以在里面查看证明或反例波形。[逐帧查看反例（英文）](lean-rtl-flow/references/counter-walkthrough.md)
+默认配置返回 `PROVED`（退出码 0）。开启 `WRAP` 后返回 `BUG`（退出码 1）。第 5 帧的 RTL 输出为 `00`，规格要求为 `11`。验证器会打印证据目录，其中保存了证明文件或反例重放结果。[逐帧查看反例（英文）](lean-rtl-flow/references/counter-walkthrough.md)
 
-验证自己的组合逻辑或单时钟设计时，按编译顺序传入 RTL 源文件，再将独立规格作为最后一个参数传入。[在自己的项目中运行（英文）](lean-rtl-flow/README.md#project-commands-and-evidence)
+验证自己的组合逻辑或单时钟设计时，按编译顺序传入 RTL 源文件，并将独立规格作为最后一个位置文件参数。命令行选项可跟在其后。[在自己的项目中运行（英文）](lean-rtl-flow/README.md#project-commands-and-evidence)
 
 <a name="skills"></a>
 
@@ -123,7 +123,7 @@ HLS C/C++  →  RTL  →  综合  →  实现  →  时序检查
 | `vivado-timing-closure` | 证据：`vivado-analysis`；约束：`vivado-constraints`；策略：`vivado-impl`；自动化：`vivado-tcl` |
 | `vivado-debug` | 脚本：`vivado-tcl`；实现：`vivado-impl`；时序：`vivado-analysis`；HLS 调试选项：`vitis-hls-synthesis` |
 | `vivado-sim` | 自动化：`vivado-tcl`；HLS 联合仿真：`vitis-hls-synthesis` |
-| `lean-rtl-flow` | 从 `witness.json` 取出已重放的输入序列，交给 `vivado-sim` 作为回归仿真的激励。 |
+| `lean-rtl-flow` | 将 `witness.json` 中已重放的输入序列用作 `vivado-sim` 的回归仿真激励。 |
 | `vivado-tcl` | 调试决策：`vivado-debug`；分析：`vivado-analysis`；HLS IP 集成：`vitis-hls-synthesis` |
 
 </details>
@@ -207,7 +207,7 @@ project/
 
 **FPGA 工具。** 使用已安装的 Vivado/Vitis 工具链、器件许可证及所需硬件访问能力。仓库不附带 RapidWright 等可选辅助工具；不依赖这些工具的任务仍可使用现有原生工具完成。
 
-**Lean RTL 形式验证。** 独立验证器使用 Python 3.11+、Lean 4.36.0（`lean` 和 `leanchecker`）、Yosys、Icarus Verilog（`iverilog` 和 `vvp`）以及 CaDiCaL。[环境配置与已测试版本（英文）](lean-rtl-flow/README.md#quick-start)
+**Lean RTL 形式验证。** 独立验证器需要 Python 3.11+、Lean 4.36.0（`lean` 和 `leanchecker`）、Yosys、Icarus Verilog（`iverilog` 和 `vvp`）以及 CaDiCaL。[环境配置与已测试版本（英文）](lean-rtl-flow/README.md#quick-start)
 
 **DSE 辅助脚本。** 执行需要 Python 3.10+ 和已配置的 Vitis CLI。精确超体积计算使用 NumPy 与 pymoo；缺少这一可选后端时仍可查看状态。多智能体轮次需要宿主平台提供文件访问、shell 执行和 Worker 委派能力。
 

@@ -52,7 +52,7 @@
 
 | Your goal | Example request |
 | --- | --- |
-| Check an RTL specification | "Use `$lean-rtl-flow` to check `rtl/counter.sv` against `spec/counter.toml`. Show the outputs covered and the first failing frame if they disagree." |
+| Verify RTL against a spec | "Use `$lean-rtl-flow` to check `rtl/counter.sv` against `spec/counter.toml`. List the checked outputs, and show the first failing frame if they disagree." |
 | Understand a report | "Review this timing report and explain the likely bottleneck. Do not change the design." |
 | Prepare automation | "Generate a batch TCL script for the existing project, but do not run it." |
 | Run implementation | "Run the existing implementation flow and verify the requested outputs. Preserve the constraints and do not program hardware." |
@@ -62,7 +62,7 @@ The Vivado and Vitis skills use AMD Vivado/Vitis **2025.2 documentation** as the
 
 ### Try RTL verification from the shell
 
-The bundled two-bit counter must hold at three while enabled. With the Lean RTL tools on `PATH`, run the example from the repository root. [Tool requirements](#resources)
+The bundled two-bit counter must saturate at 3 and hold that value even while enabled. With the Lean RTL tools on `PATH`, run the example from the repository root. [Tool requirements](#resources)
 
 ```sh
 cd lean-rtl-flow
@@ -70,9 +70,9 @@ python3 verify.py example/counter.sv example/counter.toml
 python3 verify.py example/counter.sv example/counter.toml --param WRAP=1
 ```
 
-The default configuration returns `PROVED` (exit 0). Enabling `WRAP` returns `BUG` (exit 1). At frame 5 the RTL outputs `00` and the specification requires `11`. The verifier prints the directory containing the proof or the replay. [Follow the counterexample frame by frame](lean-rtl-flow/references/counter-walkthrough.md)
+The default configuration returns `PROVED` (exit 0). Enabling `WRAP` returns `BUG` (exit 1). At frame 5, the RTL outputs `00` when the specification requires `11`. The verifier prints the evidence directory containing the proof or counterexample replay. [Follow the counterexample frame by frame](lean-rtl-flow/references/counter-walkthrough.md)
 
-For your own combinational or single-clock design, supply the RTL files in build order and the independent specification last. [Run on a project](lean-rtl-flow/README.md#project-commands-and-evidence)
+For your own combinational or single-clock design, pass the RTL files in compilation order, followed by the independent specification as the last positional file argument. CLI options may follow it. [Run on a project](lean-rtl-flow/README.md#project-commands-and-evidence)
 
 <a name="skills"></a>
 
@@ -87,7 +87,7 @@ For your own combinational or single-clock design, supply the RTL files in build
 | [vivado-analysis](vivado-analysis/SKILL.md) | Timing paths, QoR, methodology, utilization, diagnosis, and acceptance evidence | UG906 |
 | [vivado-timing-closure](vivado-timing-closure/SKILL.md) | Constraint baselines, iterative optimization, best-candidate preservation, and final timing acceptance | UG949 · UG1292 · XTP301 |
 | [vivado-sim](vivado-sim/SKILL.md) | Behavioral/netlist/timing simulation, xsim, third-party simulators, and SAIF/VCD | UG900 |
-| [lean-rtl-flow](lean-rtl-flow/SKILL.md) | Check RTL against an independent specification with Lean 4 and replay counterexamples on the source RTL | [Guide](lean-rtl-flow/README.md) · [Download ZIP](https://raw.githubusercontent.com/Shinei-Nouzen-Arch/FPGA-Agent/main/assets/lean-rtl-flow.zip) |
+| [lean-rtl-flow](lean-rtl-flow/SKILL.md) | Verify RTL against an independent specification with Lean 4 and replay counterexamples on the source RTL | [Guide](lean-rtl-flow/README.md) · [Download ZIP](https://raw.githubusercontent.com/Shinei-Nouzen-Arch/FPGA-Agent/main/assets/lean-rtl-flow.zip) |
 | [vivado-tcl](vivado-tcl/SKILL.md) | Script generation and review, authorized batch execution, result verification, and requested outputs | UG835 · UG892 |
 | [vivado-debug](vivado-debug/SKILL.md) | ILA, VIO, JTAG-to-AXI, debug insertion, clock requirements, and hardware troubleshooting | UG908 |
 
@@ -123,7 +123,7 @@ Select the supporting skill for the next required activity; these connections do
 | `vivado-timing-closure` | Evidence: `vivado-analysis`; constraints: `vivado-constraints`; tactics: `vivado-impl`; automation: `vivado-tcl` |
 | `vivado-debug` | Scripting: `vivado-tcl`; implementation: `vivado-impl`; timing: `vivado-analysis`; HLS debug options: `vitis-hls-synthesis` |
 | `vivado-sim` | Automation: `vivado-tcl`; HLS co-simulation: `vitis-hls-synthesis` |
-| `lean-rtl-flow` | Use the replayed input sequence in `witness.json` as a regression stimulus with `vivado-sim`. |
+| `lean-rtl-flow` | Reuse the replayed input sequence in `witness.json` as regression stimulus with `vivado-sim`. |
 | `vivado-tcl` | Debug decisions: `vivado-debug`; analysis: `vivado-analysis`; HLS IP integration: `vitis-hls-synthesis` |
 
 </details>
@@ -207,7 +207,7 @@ project/
 
 **FPGA tools.** Use your installed Vivado/Vitis toolchain, device licenses, and any required hardware access. Optional helpers such as RapidWright are not bundled; available native tools can still be used for tasks that do not require them.
 
-**Lean RTL verification.** The standalone verifier uses Python 3.11+, Lean 4.36.0 (`lean` and `leanchecker`), Yosys, Icarus Verilog (`iverilog` and `vvp`), and CaDiCaL. [Setup and tested versions](lean-rtl-flow/README.md#quick-start)
+**Lean RTL verification.** The standalone verifier requires Python 3.11+, Lean 4.36.0 (`lean` and `leanchecker`), Yosys, Icarus Verilog (`iverilog` and `vvp`), and CaDiCaL. [Setup and tested versions](lean-rtl-flow/README.md#quick-start)
 
 **DSE helpers.** Execution uses Python 3.10+ and the configured Vitis CLI. Exact hypervolume uses NumPy and pymoo; status reporting remains available without that optional backend. Multi-agent rounds require an agent host with file access, shell execution, and worker delegation.
 
@@ -219,7 +219,7 @@ project/
 | --- | --- |
 | [vivado-synth/examples/](vivado-synth/examples/) | UG901 RTL templates for RAM, DSP, ROM, SRL, and FSM designs, with companion data files |
 | [vivado-impl/examples/ug906/](vivado-impl/examples/ug906/) | Three before/after RTL example sets for QoR suggestions |
-| [lean-rtl-flow/example/](lean-rtl-flow/example/) | A saturating counter with TOML and Lean specifications and a switchable wraparound bug |
+| [lean-rtl-flow/example/](lean-rtl-flow/example/) | Saturating counter with TOML and Lean specifications and a parameter-controlled wraparound bug |
 | [vitis-hls-synthesis/examples/](vitis-hls-synthesis/examples/) | AMD HLS design, feature, and introductory tutorials |
 
 <details>

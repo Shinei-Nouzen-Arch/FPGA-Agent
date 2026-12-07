@@ -1,8 +1,8 @@
 # Verify a counter and read its first failing frame
 
-The counter has one output, the two-bit `count`. On each rising edge, reset clears it to zero. Otherwise, it holds while disabled and increments while enabled until it reaches three. Further enabled edges must hold it at three. The TOML contract expresses this with its own register, `value`. [Counter RTL](../example/counter.sv) · [Counter contract](../example/counter.toml)
+The counter exposes one two-bit output, `count`. On each rising edge, reset clears `count` to zero. Otherwise, it holds while disabled and increments while enabled until it reaches three. Further enabled edges must hold it at three. The TOML contract expresses this behavior using its own register, `value`. [Counter RTL](../example/counter.sv) · [Counter contract](../example/counter.toml)
 
-Run the blocks in order in one shell, starting at the FPGA-Agent repository root or the directory containing the extracted `lean-rtl-flow` folder. Each verification run prints an `Evidence:` path. [Tool requirements](../README.md#quick-start)
+Run the commands below in order in a single shell, starting from the FPGA-Agent repository root or the directory containing the extracted `lean-rtl-flow` folder. Each verification run prints an `Evidence:` path. [Tool requirements](../README.md#quick-start)
 
 ## Prove saturation
 
@@ -12,24 +12,24 @@ runs=$(mktemp -d)
 python3 verify.py example/counter.sv example/counter.toml --out "$runs/proof"
 ```
 
-The default design returns `PROVED` (exit 0). In its evidence directory, `result.json` names `count` under `observed_ports` and `Certificate.all_traces` under `proof.theorem`. The theorem covers every finite input trace after the modeled reset, including later resets and cycles with `en = 0`. `Certificate.lean` contains the proof. `kernel-recheck.log` captures the checker's output and can be empty on success.
+The default design returns `PROVED` (exit 0). In its evidence directory, `result.json` lists `count` under `observed_ports` and records `Certificate.all_traces` under `proof.theorem`. The theorem covers every finite input trace after the modeled reset, including later resets and cycles with `en = 0`. `Certificate.lean` contains the proof. `kernel-recheck.log` captures the checker output and can be empty on success.
 
 ## Find the wraparound
 
-`WRAP=1` changes the RTL so that a fourth enabled increment wraps to zero. Keep the saturation contract for both runs. Each command below intentionally returns a nonzero exit code.
+Setting `WRAP=1` changes the RTL so that a fourth enabled increment wraps to zero. Keep the saturation contract for both runs. Each command below intentionally returns a nonzero exit code.
 
 ```sh
 python3 verify.py example/counter.sv example/counter.toml --param WRAP=1 --depth 2 --out "$runs/shallow"
 python3 verify.py example/counter.sv example/counter.toml --param WRAP=1 --depth 8 --out "$runs/bug"
 ```
 
-At depth two the result is `BOUNDED` (exit 2). Every input sequence agrees for those two post-reset observations. At depth eight the result is `BUG` (exit 1). The verifier shortens the failing trace and replays it on the source RTL. Inspect the first difference and the inputs that lead to it.
+At depth two, the result is `BOUNDED` (exit 2). The RTL and contract agree on every input sequence across those two post-reset observations. At depth eight, the result is `BUG` (exit 1). The verifier shortens the failing trace and replays it on the source RTL. Inspect the first difference and the input sequence that leads to it.
 
 ```sh
 python3 -m json.tool "$runs"/bug/rtl-proof-*/witness.json
 ```
 
-Frame 0 applies synchronous reset. In the following frames the simulator samples `count` **before** the rising edge. Each row therefore shows the effect of the preceding edge.
+Frame 0 applies synchronous reset. In subsequent frames, the simulator samples `count` **before** the rising edge, so each row shows the effect of the preceding edge.
 
 | Sampled frame | Preceding rising edge | RTL `count` | Expected `count` |
 | --- | --- | --- | --- |
@@ -39,13 +39,13 @@ Frame 0 applies synchronous reset. In the following frames the simulator samples
 | 4 | Third enabled increment | `11` | `11` |
 | **5** | **Fourth enabled increment** | **`00`** | **`11`** |
 
-Frame 4 is the last matching sample. The edge in that frame causes the failure reported at frame 5. The `first_difference` object records the frame, port, actual value and expected value.
+Frame 4 is the last matching sample. The rising edge in frame 4 causes the failure reported at frame 5. The `first_difference` object records the frame, port, actual value, and expected value.
 
-Open `dut-witness.vcd` and `reference-witness.vcd` from the same directory. In this example, look in `flow_tb` at `cycle = 5` and compare `observed_3`, the two-bit `count` output. `clock_pin` drives `clk`, and `stimulus[1]` and `stimulus[0]` drive `rst` and `en` respectively. The generated `dut-witness-tb.sv` gives the port mapping for each design.
+Open `dut-witness.vcd` and `reference-witness.vcd` from the same directory. In this example, look in `flow_tb` at `cycle = 5` and compare `observed_3`, the two-bit `count` output. `clock_pin` drives `clk`, and `stimulus[1]` and `stimulus[0]` drive `rst` and `en` respectively. The generated `dut-witness-tb.sv` shows the port mapping for each design.
 
 ## See what an unreachable guard reports
 
-A `when` clause limits when an output must agree. To see the effect of disabling every comparison, give a temporary copy of the contract an always-false guard for `count`.
+A `when` clause restricts when an output must agree. To see the effect of disabling every comparison, add an always-false guard for `count` to a temporary copy of the contract.
 
 ```sh
 cp example/counter.toml "$runs/never.toml"
