@@ -52,12 +52,27 @@
 
 | Your goal | Example request |
 | --- | --- |
+| Check an RTL specification | "Use `$lean-rtl-flow` to check `rtl/counter.sv` against `spec/counter.toml`. Show the outputs covered and the first failing frame if they disagree." |
 | Understand a report | "Review this timing report and explain the likely bottleneck. Do not change the design." |
 | Prepare automation | "Generate a batch TCL script for the existing project, but do not run it." |
 | Run implementation | "Run the existing implementation flow and verify the requested outputs. Preserve the constraints and do not program hardware." |
 | Improve timing | "Improve timing within the current RTL and clock target, keep the best candidate, and report any remaining acceptance failures." |
 
 The Vivado and Vitis skills use AMD Vivado/Vitis **2025.2 documentation** as their primary baseline. Use the commands and device support available in your installed toolchain.
+
+### Try RTL verification from the shell
+
+The bundled two-bit counter must hold at three while enabled. With the Lean RTL tools on `PATH`, run the example from the repository root. [Tool requirements](#resources)
+
+```sh
+cd lean-rtl-flow
+python3 verify.py example/counter.sv example/counter.toml
+python3 verify.py example/counter.sv example/counter.toml --param WRAP=1
+```
+
+The default configuration returns `PROVED` (exit 0). Enabling `WRAP` returns `BUG` (exit 1). At frame 5 the RTL outputs `00` and the specification requires `11`. The verifier prints the directory containing the proof or the replay. [Follow the counterexample frame by frame](lean-rtl-flow/references/counter-walkthrough.md)
+
+For your own combinational or single-clock design, supply the RTL files in build order and the independent specification last. [Run on a project](lean-rtl-flow/README.md#project-commands-and-evidence)
 
 <a name="skills"></a>
 
@@ -108,6 +123,7 @@ Select the supporting skill for the next required activity; these connections do
 | `vivado-timing-closure` | Evidence: `vivado-analysis`; constraints: `vivado-constraints`; tactics: `vivado-impl`; automation: `vivado-tcl` |
 | `vivado-debug` | Scripting: `vivado-tcl`; implementation: `vivado-impl`; timing: `vivado-analysis`; HLS debug options: `vitis-hls-synthesis` |
 | `vivado-sim` | Automation: `vivado-tcl`; HLS co-simulation: `vitis-hls-synthesis` |
+| `lean-rtl-flow` | Use the replayed input sequence in `witness.json` as a regression stimulus with `vivado-sim`. |
 | `vivado-tcl` | Debug decisions: `vivado-debug`; analysis: `vivado-analysis`; HLS IP integration: `vitis-hls-synthesis` |
 
 </details>
@@ -191,6 +207,8 @@ project/
 
 **FPGA tools.** Use your installed Vivado/Vitis toolchain, device licenses, and any required hardware access. Optional helpers such as RapidWright are not bundled; available native tools can still be used for tasks that do not require them.
 
+**Lean RTL verification.** The standalone verifier uses Python 3.11+, Lean 4.36.0 (`lean` and `leanchecker`), Yosys, Icarus Verilog (`iverilog` and `vvp`), and CaDiCaL. [Setup and tested versions](lean-rtl-flow/README.md#quick-start)
+
 **DSE helpers.** Execution uses Python 3.10+ and the configured Vitis CLI. Exact hypervolume uses NumPy and pymoo; status reporting remains available without that optional backend. Multi-agent rounds require an agent host with file access, shell execution, and worker delegation.
 
 **Agent hosts.** The Markdown instructions are reusable across file-capable hosts. `agents/openai.yaml` provides optional UI metadata; it does not configure or select a model.
@@ -201,6 +219,7 @@ project/
 | --- | --- |
 | [vivado-synth/examples/](vivado-synth/examples/) | UG901 RTL templates for RAM, DSP, ROM, SRL, and FSM designs, with companion data files |
 | [vivado-impl/examples/ug906/](vivado-impl/examples/ug906/) | Three before/after RTL example sets for QoR suggestions |
+| [lean-rtl-flow/example/](lean-rtl-flow/example/) | A saturating counter with TOML and Lean specifications and a switchable wraparound bug |
 | [vitis-hls-synthesis/examples/](vitis-hls-synthesis/examples/) | AMD HLS design, feature, and introductory tutorials |
 
 <details>

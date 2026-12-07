@@ -36,4 +36,6 @@ Open `result.json` in the directory printed after `Evidence:`. Name the verified
 | `BOUNDED` · 2 | Give the property and the exhaustive search depth from `depth`. An unbounded proof remains open. |
 | `OPEN` · 3 | Quote `reason`. Correct a source, build or tool-path issue and rerun when possible. Identify any specification ambiguity, unreachable observation guard, observable X/Z or unsupported clock domain that prevents a verdict. |
 
+For an example of reporting the first failing edge, follow the counter from reset through its fourth enabled increment. [Counter walkthrough](references/counter-walkthrough.md)
+
 For extraction checks, proof assumptions and related work, consult the [verification workflow](README.md#verification-workflow) and [research notes](RESEARCH.md).

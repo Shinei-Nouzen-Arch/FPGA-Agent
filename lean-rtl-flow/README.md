@@ -1,6 +1,6 @@
 # Verify RTL against a specification with Lean
 
-`lean-rtl-flow` checks synthesizable Verilog or SystemVerilog against an independent executable specification. It extracts the state machine from the elaborated RTL, searches for an input trace that makes the outputs disagree, and attempts to prove agreement for every finite input trace. A reported bug includes a replay on the source RTL.
+`lean-rtl-flow` checks synthesizable combinational or single-clock Verilog/SystemVerilog against an independent executable specification using a two-state model. It extracts the state machine from the elaborated RTL, searches for an input trace that makes the outputs disagree, and attempts to prove agreement for every finite input trace. A reported bug includes a replay on the source RTL.
 
 ## Quick start
 
@@ -14,7 +14,7 @@ python3 verify.py example/counter.sv example/CounterSpec.lean
 python3 verify.py example/counter.sv example/CounterSpec.lean --param WRAP=1
 ```
 
-The first run returns `PROVED`. The second enables an intentional wraparound bug. After reset and four enabled increments, `count` is `00` where the specification requires `11`. Open `witness.json` and `dut-witness.vcd` in the directory printed by the second run to inspect the divergence at frame 5.
+The first run returns `PROVED`. The second enables an intentional wraparound bug. After reset and four enabled increments, `count` is `00` where the specification requires `11`. The walkthrough shows why the first difference appears at frame 5, how to read the waveforms, and what a shorter search reports. [Counter walkthrough](references/counter-walkthrough.md)
 
 To use the skill in Codex, place the complete `lean-rtl-flow` directory under `$CODEX_HOME/skills`, or `~/.codex/skills` when `CODEX_HOME` is unset. In a design project, a request can be as short as “Use `$lean-rtl-flow` to check `rtl/core.sv` against `spec/core.toml` and show the proof or the first failing frame.” You can also provide the RTL files and describe the expected behavior in the conversation. [Download the portable ZIP](https://raw.githubusercontent.com/Shinei-Nouzen-Arch/FPGA-Agent/main/assets/lean-rtl-flow.zip) · [Skill instructions](SKILL.md)
 
@@ -78,16 +78,32 @@ The runner targets the synthesizable Verilog/SystemVerilog subset accepted by Yo
 
 ## Project commands and evidence
 
-From the skill directory, a multifile design and an independent HDL reference can be checked with commands of this form.
+Run the verifier from your design repository so relative source and include paths match your build. List the RTL files in compilation order, followed by the independent specification. The following example assumes a personal skill installation and a project with the indicated paths.
 
 ```sh
-python3 verify.py pkg.sv leaf.sv top.sv spec.toml --top top -I include -D FEATURE=1 --param WIDTH=32
-python3 verify.py impl.sv reference.sv --ref-file ref_helper.sv --spec-top reference
-python3 verify.py example/counter.sv example/counter.toml --out ./runs
-python3 -B -m unittest discover -s tests -v
+skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/lean-rtl-flow"
+python3 "$skill_dir/verify.py" rtl/leaf.sv rtl/top.sv spec/top.toml \
+  --top top -I rtl/include -D FEATURE=1 --param WIDTH=32 --out ./runs
 ```
 
-`--timeout` limits each external tool invocation and defaults to 60 seconds. Each run prints a fresh evidence directory. `--out` selects its parent. `result.json` records source hashes, parameters, versions, reset, observed ports, state widths, search depth and verdict. `model-layout.json` records state aliases and known initial values. `dut.json` and `reference.json` contain the normalized netlists. The `*-translation-proof.log` files contain the one-step equivalence results. An unbounded proof produces `Certificate.lean` and `kernel-recheck.log`. If `leanchecker` receives a segmentation fault, the runner logs the exit in `checker-retries.log` and checks the same certificate in a fresh process. `PROVED` requires a successful recheck.
+With an HDL reference, put its top-level file last among the positional arguments. Each `--ref-file` adds a reference dependency.
+
+```sh
+python3 "$skill_dir/verify.py" rtl/impl.sv spec/reference.sv \
+  --ref-file spec/ref_helper.sv --spec-top reference --out ./runs
+```
+
+Each run prints the path of a fresh evidence directory under `--out`, or in the system temporary directory when `--out` is omitted. `--timeout` limits each external tool invocation and defaults to 60 seconds.
+
+| What to inspect | Where to find it |
+| --- | --- |
+| The claim that ran | Open `result.json`. Check `top`, `parameters` (explicit overrides), `initial_reset`, `observed_ports` and `masks` against the interface contract. Runs that reach the search also record `depth`. The report includes source hashes and tool versions once elaboration completes. |
+| A proof covering every finite trace | `Certificate.lean` contains the theorem. `PROVED` requires a successful recheck with `leanchecker`, whose output goes to `kernel-recheck.log`. If the checker retried after a segmentation fault, `checker-retries.log` records the earlier exit. |
+| A replayed difference | Start with `first_difference` in `witness.json`. Its `frame` indexes the input and output samples in `trace`. Open `dut-witness.vcd` and `reference-witness.vcd` to compare the waveforms. |
+| An unfinished check | For `BOUNDED`, inspect `depth` and `proof.attempts`. For `OPEN`, read `reason`. If a guard prevented a verdict, `guard_reachable_within_depth` identifies the uncovered output. |
+| The extracted machines | `dut.json` and `reference.json` contain the normalized netlists. `model-layout.json` gives state aliases and known initial bits. The `*-translation-proof.log` files record the one-step equivalence checks. |
+
+To run the regression suite from the skill directory, use `python3 -B -m unittest discover -s tests -v`.
 
 The portable suite runs without the external integration RTL. Two additional tests run in the Fusion Core checkout containing `edge/rtl`. The teaching example, `python3 example/run.py`, uses the same extractor and checks all 16 transition rows for each counter configuration. [Research notes](RESEARCH.md)
 
